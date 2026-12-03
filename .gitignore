@@ -7,3 +7,4 @@ static/sim.wasm
 media-src/
 *.MOV
 *.mov
+.wrangler/
