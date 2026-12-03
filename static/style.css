@@ -309,6 +309,63 @@ main.page-home {
   margin: 0 0.15rem;
 }
 
+.listening {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 1.25rem;
+  padding: 6px 14px 6px 6px;
+  border-radius: 8px;
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  color: var(--fg);
+  text-decoration: none;
+  transition: border-color 0.15s ease-out;
+}
+
+.listening[hidden] {
+  display: none;
+}
+
+.listening:hover,
+.listening:focus-visible {
+  border-color: var(--underline);
+  outline: none;
+}
+
+.listening-art {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 4px;
+  object-fit: cover;
+  background: var(--media-bg);
+}
+
+.listening-art:not([src]) {
+  display: none;
+}
+
+.listening-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.listening-status {
+  color: var(--muted);
+}
+
+.listening-track {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* —— Inline citation link + hover card (daoho.dev style) —— */
 .cite {
   position: relative;

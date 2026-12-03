@@ -7,6 +7,8 @@ github: https://github.com/dnexdev
 x: https://x.com/dnexdev
 linkedin: https://www.linkedin.com/in/p-rong/
 repo: https://github.com/dnexdev/dnexdev.github.io
+# URL of the deployed worker/spotify.js; leave empty to hide the "listening to" box on the home page.
+spotify_endpoint: "https://spotify-now.nexusvaliant1.workers.dev/"
 
 quote: "i love the world and everything in it"
 greeting: "Hey, I'm Peter"

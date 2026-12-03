@@ -1,0 +1,3 @@
+name = "spotify-now"
+main = "spotify.js"
+compatibility_date = "2026-11-01"

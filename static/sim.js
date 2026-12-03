@@ -312,6 +312,57 @@
       }
     }
 
+    // Home: what I'm listening to on Spotify, via worker/spotify.js.
+    const listening = document.querySelector("[data-listening]");
+    if (listening) {
+      const art = listening.querySelector(".listening-art");
+      const status = listening.querySelector(".listening-status");
+      const track = listening.querySelector(".listening-track");
+      let controller = null;
+
+      const ago = (iso) => {
+        const s = Math.max(0, (Date.now() - Date.parse(iso)) / 1000);
+        if (!Number.isFinite(s)) return "";
+        if (s < 3600) return Math.max(1, Math.round(s / 60)) + "m ago";
+        if (s < 86400) return Math.round(s / 3600) + "h ago";
+        const d = Math.round(s / 86400);
+        return d === 1 ? "yesterday" : d + "d ago";
+      };
+
+      const refresh = async () => {
+        if (document.hidden) return;
+        if (controller) controller.abort();
+        controller = new AbortController();
+        try {
+          const res = await fetch(listening.dataset.listening, { signal: controller.signal });
+          if (!res.ok) throw new Error("spotify " + res.status);
+          const d = await res.json();
+          if (!d.title) throw new Error("nothing played");
+          const when = d.playing ? "" : ago(d.played_at);
+          status.textContent = d.playing ? "listening to" : "last listened to" + (when ? " · " + when : "");
+          track.textContent = d.artist ? d.title + " — " + d.artist : d.title;
+          listening.title = track.textContent;
+          if (d.url) listening.href = d.url;
+          else listening.removeAttribute("href");
+          if (d.image) art.src = d.image;
+          else art.removeAttribute("src");
+          listening.hidden = false;
+        } catch (err) {
+          if (!err || err.name !== "AbortError") listening.hidden = true;
+        }
+        requestAnimationFrame(() => syncTextRect());
+      };
+
+      refresh();
+      const timer = setInterval(refresh, 30000);
+      document.addEventListener("visibilitychange", refresh);
+      cleanups.push(() => {
+        clearInterval(timer);
+        document.removeEventListener("visibilitychange", refresh);
+        if (controller) controller.abort();
+      });
+    }
+
     const onScroll = () => syncTextRect();
     window.addEventListener("scroll", onScroll, { passive: true });
     cleanups.push(() => window.removeEventListener("scroll", onScroll));

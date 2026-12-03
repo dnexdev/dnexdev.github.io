@@ -37,6 +37,7 @@ struct SiteConfig {
   std::string x;
   std::string linkedin;
   std::string repo;
+  std::string spotify_endpoint;
   std::vector<std::string> bio;
   std::string now_updated;
   std::vector<std::string> now_paragraphs;
@@ -223,6 +224,7 @@ SiteConfig parse_site_yaml(const fs::path& path) {
       else if (k == "x") cfg.x = v;
       else if (k == "linkedin") cfg.linkedin = v;
       else if (k == "repo") cfg.repo = v;
+      else if (k == "spotify_endpoint") cfg.spotify_endpoint = v;
     } else if (sec == Section::Bio) {
       if (t.rfind("- ", 0) == 0) cfg.bio.push_back(unquote(t.substr(2)));
     } else if (sec == Section::Cites) {
@@ -443,8 +445,16 @@ std::string render_home_body(const SiteConfig& site) {
       << "<a href=\"" << escape_html(site.x) << "\" target=\"_blank\" rel=\"noopener noreferrer\">x</a>"
       << "<span class=\"sep\"> / </span>"
       << "<a href=\"mailto:" << escape_html(site.email) << "\">email</a>\n"
-      << "          </p>\n"
-      << "        </header>\n"
+      << "          </p>\n";
+  // Filled client-side from the Spotify Worker (worker/spotify.js); stays hidden until it answers.
+  if (!site.spotify_endpoint.empty()) {
+    out << "          <a class=\"listening\" data-listening=\"" << escape_html(site.spotify_endpoint)
+        << "\" target=\"_blank\" rel=\"noopener noreferrer\" hidden>"
+        << "<img class=\"listening-art\" alt=\"\" width=\"40\" height=\"40\" draggable=\"false\">"
+        << "<span class=\"listening-text\"><span class=\"listening-status\"></span>"
+        << "<span class=\"listening-track\"></span></span></a>\n";
+  }
+  out << "        </header>\n"
       << "      </div>\n";
   return out.str();
 }
